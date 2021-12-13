@@ -102,11 +102,82 @@ With that done you can delete the GRFs files you uploaded unless you want to kee
 rm *.grf
 ```
 
-With that the the data is now available on your server and we can continue setting up the *zrenderer* service!
+The data is now available on your server and we can continue setting up the *zrenderer* service!
 
 ## 2. Setup zrenderer
-We will start by getting **zrenderer** to run on your server. Please note that this tutorial assumes that the service will be run on the same server where your FluxCP is running on. This is however not mandatory. You can also use another server to host the zrenderer service.
+First let us create a config file that the zrenderer service will use. For that copy the default `zrenderer.example.conf` file available here: https://github.com/zhad3/zrenderer/blob/main/zrenderer.example.conf
 
+We will now make some adjustments:
+
+Set the `output` to be `container/output` (make sure to remove the preceding colon ';') 
+
+```ini
+; Output directory where all rendered sprites will be saved to.
+; Default value: output
+outdir=container/output
+```
+
+Set the `resourcepath` to be `container/data-resources`
+```ini
+; Path to the resource directory. All resources are tried to be found within
+; this directory.
+; Default value: 
+resourcepath=container/data-resources
+```
+
+Set the `enableUniqueFilenames` to `true`
+```ini
+; If enabled the output filenames will be the checksum of input parameters. This
+; will ensure that each request creates a filename that is unique to the input
+; parameters and no overlapping for the same job occurs.
+; Default value: false
+;enableUniqueFilenames=true
+```
+
+Set the `tokenfile` to `container/accesstokens.conf`
+```ini
+; Access tokens file. File in which access tokens will be stored in. If the file
+; does not exist it will be generated.
+; Default value: accesstokens.conf
+tokenfile=container/accesstokens.conf
+```
+
+And finally under the `[server]` group set `hosts` to `0.0.0.0`
+```ini
+[server]
+; Hostnames of the server. Can contain multiple comma separated values.
+; Default value: localhost
+hosts=0.0.0.0
+```
+
+Save the file and upload it to your server under `/srv/zren/zrenderer.conf`.
+
+Now let us start the server! Assuming you are still connected to your server with SSH and still in the `/srv/zren` directory:
+
+```
+docker run -d --name zren -v /srv/zren:/zrenderer/container -v /srv/zren/zrenderer.conf:/zrenderer/zrenderer.conf -p 11011:11011 zhade/zrenderer
+```
+If no error occurred we should now see be able to see it running:
+```
+docker ps
+
+CONTAINER ID  IMAGE                             COMMAND               CREATED        STATUS            PORTS                     NAMES
+c54775b6a5b9  docker.io/zhade/zrenderer:latest  ./zrenderer-serve...  7 seconds ago  Up 5 seconds ago  0.0.0.0:11011->11011/tcp  zren
+```
+
+Upon first starting the server it has generated an access token for us which we will require later for the fluxcp addon.
+To see the output of the server can issue
+```
+docker logs zren
+```
+which will print:
+```
+Created access token file including a randomly generated admin token: o8etp42fx4zp0rvc3pj10qruxj04yqnk
+[main(----) INF] Listening for requests on http://localhost:11011/
+```
+
+Here we need to store the token `o8etp42fx4zp0rvc3pj10qruxj04yqnk`. Just save it in a text file on your local machine for now.
+Make sure you keep that token secret.
 
 ## 3. Setup zrenderer-fluxcp-addon
 TODO
