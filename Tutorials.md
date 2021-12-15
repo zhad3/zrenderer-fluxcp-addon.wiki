@@ -155,7 +155,7 @@ Save the file and upload it to your server under `/srv/zren/zrenderer.conf`.
 Now let us start the server! Assuming you are still connected to your server with SSH and still in the `/srv/zren` directory:
 
 ```
-docker run -d --name zren -v /srv/zren:/zrenderer/container -v /srv/zren/zrenderer.conf:/zrenderer/zrenderer.conf -p 11011:11011 zhade/zrenderer
+docker run -d --name zren -v /srv/zren:/zren/container -v /srv/zren/zrenderer.conf:/zren/zrenderer.conf -p 11011:11011 zhade/zrenderer
 ```
 If no error occurred we should now see be able to see it running:
 ```
