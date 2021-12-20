@@ -163,11 +163,13 @@ To check for errors run
 ```
 docker logs zren
 ```
+which should print:
+```
 Created access token file including a randomly generated admin token: o8etp42fx4zp0rvc3pj10qruxj04yqnk
 [main(----) INF] Listening for requests on http://localhost:11011/
 [main(----) INF] Listening for requests on http://0.0.0.0:11011/
 ```
-In this case all is good. Upon first starting the server it has generated an access token for us which we will require later for the fluxcp addon. Here we need to store the token `o8etp42fx4zp0rvc3pj10qruxj04yqnk`. Just save it in a text file on your local machine for now.
+In this case all is good. Upon first starting the server it has generated an access token for us which we will require later for the fluxcp addon. For that we need to store the token `o8etp42fx4zp0rvc3pj10qruxj04yqnk`. Just save it in a text file on your local machine for now.
 Make sure you keep that token secret.
 
 If you see an error like this:
