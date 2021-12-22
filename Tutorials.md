@@ -131,7 +131,7 @@ Set the `enableUniqueFilenames` to `true`
 ; will ensure that each request creates a filename that is unique to the input
 ; parameters and no overlapping for the same job occurs.
 ; Default value: false
-;enableUniqueFilenames=true
+enableUniqueFilenames=true
 ```
 
 Set the `tokenfile` to `container/accesstokens.conf`
@@ -216,7 +216,80 @@ Don't let the output fool you, this is the admin token which means it has all ri
 Great! With that zrenderer should be set up we are ready to go to the next step!
 
 ## 3. Setup zrenderer-fluxcp-addon
-TODO
+Before we install the FluxCP addon we need to create some directories. Inside your FluxCP create: `data/player/` and `data/logs/errors/zren/`. We also need a "placeholder" that wil be shown to the user if a character is not found or some other error occurred. For that a specific image will be used called `_nothing.png` and needs to be placed under `data/player/_nothing.png`. You may use one of the two examples here: [[images/nothing_light.png]] [[images/nothing_dark.png]].
+
+Now you can install the [zrenderer FluxCP Addon](https://github.com/zhad3/zrenderer-fluxcp-addon) either by cloning the repository with git or download the zip and upload the code via your file transfer tool of choosing. To download the zip click on the green "Code" button and then "Download ZIP". To clone the repository SSH into your server and navigate to your FluxCP addon folder then run the command `git clone https://github.com/zhad3/zrenderer-fluxcp-addon.git renderplayer`
+
+If you upload the code directly instead of using git make sure you upload them in the folder `addons/renderplayer/`.
+
+Great with that done we need to modify the `renderplayer/config/addon.php` file which holds the configuration.
+
+First thing we want to do is set the our zrenderer access token which we saved from earlier. Set the config `AccessTokens.ADMIN` to use our token:
+```php
+'AccessTokens' => array(
+    'ADMIN' => 'o8etp42fx4zp0rvc3pj10qruxj04yqnk',
+    'MOD' => '',
+    'RENDERING' => ''
+),
+```
+
+The `MOD` token you see currently does not serve any purpose so we will ignore that. The `RENDERING` token will be used to actually create the characters images we will set that in a bit.
+
+Save the `addon.php` file on your server and we will now login to FluxCP with an admin account. After logging in you should be able to see the new `Zrenderer` link appear (depending on your theme it might not be visible).
+
+[[images/fluxcp-zrenderer-admin-link.png]]
+
+Click on that or go to `http://your-server.net/<fluxcp>/renderplayer/health/`. You should see a button called `Check health`. Feel free to click on that. It should report that the server is `Up`.
+
+Anyway what we want to do is create a new access token. You should see a new link in the menu called `New token`. Click on that or go to `http://your-servernet/<fluxcp>/renderplayer/newtoken/`
+
+A form should appear, for our token we set the `maxJobIdsPerRequest` and `maxRequestsPerHour` to `-1` the rest we leave as the default/empty and put in a description called `FluxCP` which means FluxCP is using this token. 
+
+[[images/fluxcp-zrenderer-new-token.png]]
+
+Hit `Submit` and a message should appear like this:
+```
+ Response: Success! Id: 1, token: n24a9aj5aes52yuljq2lnq3yrrkqa8rq
+```
+
+In case you're wondering what these fields mean you can look them up here: https://z0q.neocities.org/ragnarok-online-tools/zrenderer/api/#TokenCapabilities.
+
+Copy the token we just created: `n24a9aj5aes52yuljq2lnq3yrrkqa8rq`. We will put that in the `addon.php` which we edited earlier under the `AccessTokens.RENDERING` option:
+```php
+'AccessTokens' => array(
+    'ADMIN' => 'o8etp42fx4zp0rvc3pj10qruxj04yqnk',
+    'MOD' => '',
+    'RENDERING' => 'n24a9aj5aes52yuljq2lnq3yrrkqa8rq'
+),
+```
+Save and upload it to your server. With that the main configuration is done!
+
+You can test this by going to the following url: `http://your-server.net/<fluxcp>/renderplayer/?name=<character name>`. You will need to place a character name that exists on your server: e.g. `http://your-server.net/<fluxcp>/renderplayer/?name=James`.
+
+### Additional configuration
+#### Cache
+Per default a cache is enabled and set for 24 hours. Means if a characters image is rendered it won't change for 24 hours. You may want to decrease that time in the `addon.php` file. It is recommended to keep the cache on though to reduce the server load.
+
+#### Rendering Groups
+If you take a look at the `addon.php` file you will find a section called `rendering` with a `default` config that sets an option such as `canvas`, `action`, etc. That is used to request a specific action/animation of the characters image. A list of available actions can be viewed here https://github.com/zhad3/zrenderer-fluxcp-addon/blob/main/lib/actions.php. If you change this for example to `ATTACK` the character will perform the attacking animation. The `canvas` option defines the bounds of the created image and the position of the character. The default `150x150+75+125` means that the width is 150px and the height is also 150px and the character will be positioned at 75px from the left edge and 125px from the top edge of the image. If you remove this option all together then the created image will be fit just the character.
+
+You may define multiple rendering groups. The `default` is when no other group is provided in the url or when the provided group does not exist. For example we may want to create another set of options for a pvp ranking display. Say we want the characters to be in their ready stance and face to their left:
+```php
+'rendering' => array(
+    'default' => array(
+        'canvas' => '150x150+75+125',
+        'action' => 'STAND',
+        'direction' => 0,
+        'headdir' => 0
+    ),
+    'pvp' => array(
+        'action' => 'ATTACKREADY',
+        'direction' => 7
+    )
+),
+
+```
+We have added a new group called `pvp` and set the appropriate `action` to `ATTACKREADY` and `direction` to `7`. Try to render this group via: `http://your-server.net/<fluxcp>/renderplayer/?name=James&group=pvp` (using James as an example from before).
 
 ## 4. Edit nginx/httpd config
 TODO
