@@ -291,5 +291,90 @@ You may define multiple rendering groups. The `default` is when no other group i
 ```
 We have added a new group called `pvp` and set the appropriate `action` to `ATTACKREADY` and `direction` to `7`. Try to render this group via: `http://your-server.net/<fluxcp>/renderplayer/?name=James&group=pvp` (using James as an example from before).
 
+Great! With that the addon should be configured if you want to experiment a bit more it is recommended to disable the cache for the time being and re-enable it when you're done.
+
 ## 4. Edit nginx/httpd config
-TODO
+Before we had to always use the link such as `http://your-server.net/<fluxcp>/renderplayer/?name=James` to see the character. Here we will do some configuration to enable a nice link which look like this:
+```
+http://your-server.net/<fluxcp>/data/player/James.png
+```
+or
+```
+http://your-server.net/<fluxcp>/data/player/pvp/James.png
+```
+
+### Apache/httpd
+Before you continue make sure your httpd conf has enabled the `mod_rewrite` module. Check your
+```
+/usr/local/apache2/conf/httpd.conf
+```
+and find the line
+```
+LoadModule rewrite_module modules/mod_rewrite.so
+```
+If it contains a `#` in front, remove it and you're good to go.
+
+You will now need to edit your virtualhost conf. If you have never touched a configuration of httpd before there should be a default one under
+```
+/usr/local/apache2/conf/extra/httpd-default.conf
+or
+/usr/local/apache2/conf/extra/httpd-vhosts.conf
+```
+or something like that. We're looking for a config that defines your webserver:
+```
+<VirtualHost *:80>
+    DocumentRoot "/srv/www"
+    ...
+</VirtualHost>
+```
+Inside the `<VirtualHost>` tag we want to create a new `<Directory>`:
+```
+<Directory "/srv/www/data/player">
+    Options -Indexes +FollowSymLinks
+    Require all granted
+    AllowOverride none
+
+    RewriteEngine On
+    RewriteBase "/"
+    RewriteCond %{REQUEST_URI} !(.+)\.png$ [NC,OR]
+    RewriteCond %{REQUEST_URI} _nothing\.png$ [NC]
+    RewriteRule ^ - [END]
+    RewriteRule ^(.+)/(.+)\.png$ index.php?module=renderplayer&name=$2&group=$1 [NC,QSA,END]
+    RewriteRule ^(.+)\.png$ index.php?module=renderplayer&name=$1 [NC,QSA,END]
+</Directory>
+```
+Save that and reload httpd or restart your whole server. You should now be able to use the urls like this:
+```
+http://your-server.net/<fluxcp>/data/player/James.png
+```
+
+### Nginx
+If you're using Nginx you want to edit the configuration usually located under `/etc/nginx/nginx.conf`. Find the `server` entry you use for FluxCP. E.g.:
+```
+server {
+    listen 80;
+    root /srv/www;
+    ...
+}
+```
+and inside the `server` place the following lines:
+```
+location = /data/player/_nothing.png {
+    # serve normally
+}
+
+location ~ /data/player/(?<group>.+)/(?<name>.+)\.png$ {
+    rewrite ^ /index.php?module=renderplayer&name=$name&group=$group;
+}
+
+location ~ /data/player/(?<name>.+)\.png$ {
+    rewrite ^ /index.php?module=renderplayer&name=$name;
+}
+```
+Save the config and reload nginx or restart your server. You should now be able to use the urls like this:
+```
+http://your-server.net/<fluxcp>/data/player/James.png
+```
+
+## Done
+You have completed the tutorial and the server should be fully functional and start serving your characters images. Have fun!
