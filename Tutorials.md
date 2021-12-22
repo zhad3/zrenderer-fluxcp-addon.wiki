@@ -216,7 +216,11 @@ Don't let the output fool you, this is the admin token which means it has all ri
 Great! With that zrenderer should be set up we are ready to go to the next step!
 
 ## 3. Setup zrenderer-fluxcp-addon
-Before we install the FluxCP addon we need to create some directories. Inside your FluxCP create: `data/player/` and `data/logs/errors/zren/`. We also need a "placeholder" that wil be shown to the user if a character is not found or some other error occurred. For that a specific image will be used called `_nothing.png` and needs to be placed under `data/player/_nothing.png`. You may use one of the two examples here: [[images/nothing_light.png]] [[images/nothing_dark.png]].
+Before we install the FluxCP addon we need to create some directories. Inside your FluxCP create: `data/player/` and `data/logs/errors/zren/`. We also need a "placeholder" that wil be shown to the user if a character is not found or some other error occurred. For that a specific image will be used called `_nothing.png` and needs to be placed under
+```
+data/player/_nothing.png
+```
+You may use one of the two examples here: [[images/nothing_light.png]] [[images/nothing_dark.png]].
 
 Now you can install the [zrenderer FluxCP Addon](https://github.com/zhad3/zrenderer-fluxcp-addon) either by cloning the repository with git or download the zip and upload the code via your file transfer tool of choosing. To download the zip click on the green "Code" button and then "Download ZIP". To clone the repository SSH into your server and navigate to your FluxCP addon folder then run the command `git clone https://github.com/zhad3/zrenderer-fluxcp-addon.git renderplayer`
 
